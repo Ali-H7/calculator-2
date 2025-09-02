@@ -6,22 +6,43 @@ const divide = (a, b) => a / b;
 let num1 = "";
 let num2 = "";
 let operator = "";
+let calculated = false;
 
-function operate(num1, num2, operator) {
+addEventsToButtons();
+
+function operate() {
+    num1 = Number(num1);
+    num2 = Number(num2);
+    let result;
     switch (operator) {
         case "+":
-            return add(num1, num2)
+            result = add(num2, num1)
+            break;
         case "−":
-            return subtract(num1, num2);
+            result = subtract(num2, num1);
+            break;
         case "×":
-            return multiply(num1, num2);
+            result = multiply(num2, num1);
+            break;
         case "÷":
-            return divide(num1, num2);
+            if (num1 <= 0) {
+                return alert("Sorry, you cant divide by 0");
+            };
+            result = divide(num2, num1);
+            break;
     }
+    num1 = String(result);
+    num2 = "";
+    operator = "";
 }
 
 function handleClick(userInput) {
     const input = checkInput(userInput);
+
+    if (calculated) {
+        clearEverything();
+        calculated = false;
+    }
 
     if (input >= 0 && input <= 9 && operator == "") {
         const inputText = String(input);
@@ -30,25 +51,24 @@ function handleClick(userInput) {
         const inputText = String(input);
         num1 += inputText;
     } else if (input === "+" && operator !== "" || input === "−" && operator !== "" || input === "×" && operator !== "" || input === "÷" && operator !== "") {
+        operate();
         operator = input;
+        num2 = num1;
+        num1 = "";
     } else if (input === "+" || input === "−" || input === "×" || input === "÷") {
         num2 = num1;
         num1 = "";
         operator = input;
     } else if (input === "C") {
-        num1 = "";
-        num2 = "";
-        operator = "";
+        clearEverything()
     } else if (input === "⌫") {
         num1 = num1.slice(0, -1);
+    } else if (input === ".") {
+        if (num1.includes(".")) return alert("Sorry, you can't do that");
+        num1 += "."
     } else if (input === "=") {
-        num1 = Number(num1);
-        num2 = Number(num2);
-
-        const result = operate(num2, num1, operator)
-        num1 = String(result);
-        num2 = "";
-        operator = "";
+        operate();
+        calculated = true;
     }
 
     updateDisplay()
@@ -80,4 +100,8 @@ function updateDisplay() {
     operatorText.textContent = operator;
 }
 
-addEventsToButtons();
+function clearEverything() {
+    num1 = "";
+    num2 = "";
+    operator = "";
+}
